@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fungus 365</title>
+  <!-- installable as a phone / desktop app ("Add to Home Screen") -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#14183a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Fungus 365">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <script>
+    // Night mode is the default; the moon/sun button switches it.
+    try { document.documentElement.dataset.theme = localStorage.getItem('toadstool:theme') || 'dark'; }
+    catch { document.documentElement.dataset.theme = 'dark'; }
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M22 34h20l3 22H19z' fill='%23f6ead2'/%3E%3Cpath d='M4 36C4 16 18 6 32 6s28 10 28 30z' fill='%23d93b30'/%3E%3Ccircle cx='20' cy='22' r='6' fill='%23fff'/%3E%3Ccircle cx='40' cy='18' r='5' fill='%23fff'/%3E%3Ccircle cx='50' cy='30' r='4' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="fireflies" aria-hidden="true">
+    <i style="left:8%;top:70%;animation-delay:0s"></i><i style="left:22%;top:40%;animation-delay:2.5s"></i>
+    <i style="left:46%;top:82%;animation-delay:5s"></i><i style="left:71%;top:60%;animation-delay:1.2s"></i>
+    <i style="left:90%;top:35%;animation-delay:3.8s"></i><i style="left:60%;top:20%;animation-delay:6.4s"></i>
+  </div>
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 34h20l3 22H19z" fill="var(--stem)"/><path d="M4 36C4 16 18 6 32 6s28 10 28 30z" fill="var(--cap)"/><circle cx="20" cy="22" r="6" fill="#fff"/><circle cx="40" cy="18" r="5" fill="#fff"/><circle cx="50" cy="30" r="4" fill="#fff"/></svg>
+      <span>Fungus 365</span>
+    </div>
+    <nav class="weeknav" aria-label="Week navigation">
+      <button id="todayBtn" class="btn">Today</button>
+      <button id="prevBtn" class="icon-btn" aria-label="Previous week" title="Previous week (←)">‹</button>
+      <button id="nextBtn" class="icon-btn" aria-label="Next week" title="Next week (→)">›</button>
+      <h1 id="rangeLabel"></h1>
+    </nav>
+    <div class="actions">
+      <button id="newBtn" class="btn primary" title="New event (N)">+ New</button>
+      <div class="menu-wrap">
+        <button id="calBtn" class="btn" aria-haspopup="true" aria-expanded="false">Calendars</button>
+        <div id="calMenu" class="menu" hidden></div>
+      </div>
+      <button id="authBtn" class="btn google">Connect Google</button>
+      <button id="voiceBtn" class="icon-btn theme-btn" aria-label="Fungus guy voice on / off">🔊</button>
+      <button id="themeBtn" class="icon-btn theme-btn" aria-label="Switch day / night mode" title="Day / night mode">🌙</button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <main class="layout">
+    <section class="shroom" aria-label="This week">
+      <div class="cap" id="cap">
+        <svg class="cap-shape" viewBox="0 0 1100 560" preserveAspectRatio="none" aria-hidden="true">
+          <!-- low-poly cap: flat-shaded facets -->
+          <polygon points="30,520 48,380 105,250 195,145 310,72 430,30 550,18 670,30 790,72 905,145 995,250 1052,380 1070,520 550,548" style="fill:var(--cap-hi)"/>
+          <g>
+            <polygon points="550,330 30,520 48,380" fill="#000" opacity=".16"/>
+            <polygon points="550,330 48,380 105,250" fill="#000" opacity=".04"/>
+            <polygon points="550,330 105,250 195,145" fill="#fff" opacity=".08"/>
+            <polygon points="550,330 195,145 310,72" fill="#fff" opacity=".16"/>
+            <polygon points="550,330 310,72 430,30" fill="#fff" opacity=".10"/>
+            <polygon points="550,330 430,30 550,18" fill="#fff" opacity=".04"/>
+            <polygon points="550,330 670,30 790,72" fill="#000" opacity=".06"/>
+            <polygon points="550,330 790,72 905,145" fill="#000" opacity=".10"/>
+            <polygon points="550,330 905,145 995,250" fill="#000" opacity=".14"/>
+            <polygon points="550,330 995,250 1052,380" fill="#000" opacity=".19"/>
+            <polygon points="550,330 1052,380 1070,520" fill="#000" opacity=".24"/>
+            <polygon points="30,520 550,330 1070,520 550,548" fill="#000" opacity=".2"/>
+            <polygon points="235,150 335,92 362,116 258,176" fill="#fff" opacity=".22"/>
+          </g>
+          <polygon points="30,520 48,380 105,250 195,145 310,72 430,30 550,18 670,30 790,72 905,145 995,250 1052,380 1070,520 550,548" fill="none" style="stroke:var(--cap-edge)" stroke-width="10" stroke-linejoin="miter"/>
+        </svg>
+        <div class="spots" id="spots"></div>
+      </div>
+
+      <div class="body">
+        <svg class="stem guy" viewBox="-70 0 640 660" aria-hidden="true" stroke-linejoin="bevel">
+          <!-- PS2 blob shadow -->
+          <ellipse cx="250" cy="645" rx="165" ry="13" fill="#000" opacity=".32"/>
+
+          <!-- right arm: hand in pocket -->
+          <g class="arm-r">
+            <polyline points="338,300 376,384 334,474" fill="none" style="stroke:var(--stem)" stroke-width="36"/>
+            <polyline points="350,306 388,386 348,470" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="10"/>
+          </g>
+
+          <!-- bare chest / shoulders under the tank top -->
+          <polygon points="150,286 350,286 360,330 346,440 154,440 140,330" style="fill:var(--stem)"/>
+          <polygon points="300,286 350,286 360,330 346,440 312,440" fill="#000" opacity=".10"/>
+
+          <!-- white tank top -->
+          <polygon points="180,280 214,280 228,320 272,320 286,280 320,280 332,332 344,446 250,456 156,446 168,332" fill="#f4f3ee"/>
+          <polygon points="286,280 320,280 332,332 344,446 296,452 300,330" fill="#000" opacity=".09"/>
+          <polygon points="180,280 214,280 204,330 196,450 156,446 168,332" fill="#fff" opacity=".7"/>
+          <g stroke="#000" stroke-opacity=".07" stroke-width="2">
+            <line x1="196" y1="336" x2="192" y2="444"/><line x1="214" y1="334" x2="212" y2="448"/>
+            <line x1="232" y1="330" x2="232" y2="450"/><line x1="250" y1="330" x2="250" y2="452"/>
+            <line x1="268" y1="330" x2="268" y2="450"/><line x1="286" y1="334" x2="288" y2="448"/>
+            <line x1="304" y1="336" x2="308" y2="444"/>
+          </g>
+
+          <!-- boxers peeking out -->
+          <polygon points="156,438 344,438 348,474 152,474" fill="#d6463b"/>
+          <g stroke="#fff" stroke-opacity=".55" stroke-width="3">
+            <line x1="154" y1="450" x2="346" y2="450"/><line x1="153" y1="462" x2="347" y2="462"/>
+            <line x1="190" y1="438" x2="188" y2="474"/><line x1="230" y1="438" x2="230" y2="474"/>
+            <line x1="270" y1="438" x2="270" y2="474"/><line x1="310" y1="438" x2="312" y2="474"/>
+          </g>
+
+          <!-- sagging blue jeans -->
+          <polygon points="146,470 254,470 254,578 248,630 138,630 128,556" fill="#3d72bd"/>
+          <polygon points="246,470 354,470 372,556 362,630 252,630 246,578" fill="#3d72bd"/>
+          <polygon points="200,470 254,470 254,578 248,630 210,630 216,560" fill="#2b5596"/>
+          <polygon points="300,470 354,470 372,556 362,630 334,630 320,558" fill="#2b5596"/>
+          <polygon points="146,470 176,470 166,630 138,630 128,556" fill="#6a9bdc" opacity=".8"/>
+          <polyline points="236,520 254,578 270,520" fill="none" stroke="#1f3f73" stroke-width="3" stroke-opacity=".6"/>
+          <polygon points="144,470 356,470 357,484 143,484" fill="#4f84cf"/>
+          <polyline points="168,486 186,502 208,488" fill="none" stroke="#1f3f73" stroke-width="3"/>
+          <polyline points="292,488 314,502 332,486" fill="none" stroke="#1f3f73" stroke-width="3"/>
+          <g fill="none" stroke="#1f3f73" stroke-width="3" stroke-opacity=".7">
+            <polyline points="140,598 168,590 196,600 222,590 250,598"/>
+            <polyline points="138,614 170,606 198,616 224,606 248,614"/>
+            <polyline points="254,598 280,590 306,600 334,590 364,598"/>
+            <polyline points="256,614 284,606 310,616 338,606 362,614"/>
+          </g>
+
+          <!-- chunky white sneakers -->
+          <polygon points="128,620 244,620 250,632 248,648 118,648 120,632" fill="#f6f6f2"/>
+          <polygon points="256,620 372,620 380,632 382,648 252,648 250,632" fill="#f6f6f2"/>
+          <polygon points="118,640 248,640 248,648 118,648" fill="#9aa0a6"/>
+          <polygon points="252,640 382,640 382,648 252,648" fill="#9aa0a6"/>
+          <polygon points="150,626 196,626 186,636 144,636" fill="#d6463b"/>
+          <polygon points="304,626 350,626 356,636 314,636" fill="#d6463b"/>
+
+          <!-- left arm: throwing up a peace sign -->
+          <g class="arm-l">
+            <polyline points="162,302 80,312 20,262" fill="none" style="stroke:var(--stem)" stroke-width="36"/>
+            <polyline points="160,316 82,326 26,276" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="10"/>
+            <polygon points="-2,248 10,240 24,250 24,268 8,278 -10,266" style="fill:var(--stem);stroke:var(--stem-edge)" stroke-width="4"/>
+            <polygon points="-6,250 2,248 -4,206 -12,208" style="fill:var(--stem);stroke:var(--stem-edge)" stroke-width="4"/>
+            <polygon points="6,246 14,248 18,206 10,204" style="fill:var(--stem);stroke:var(--stem-edge)" stroke-width="4"/>
+          </g>
+
+          <!-- gold chain + mushroom pendant -->
+          <polyline points="206,294 230,344 250,364 270,344 294,294" fill="none" stroke="#a87908" stroke-width="12"/>
+          <polyline points="206,294 230,344 250,364 270,344 294,294" fill="none" stroke="#ffd84d" stroke-width="8" stroke-dasharray="11 5"/>
+          <polygon points="228,388 236,372 250,366 264,372 272,388" fill="#ffcf33" stroke="#a87908" stroke-width="3"/>
+          <polygon points="243,388 257,388 259,404 241,404" fill="#e0ad18" stroke="#a87908" stroke-width="3"/>
+          <polygon points="236,380 244,372 250,384" fill="#fff6c4" opacity=".9"/>
+          <path class="bling" d="M282 360 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z" fill="#fff8d0"/>
+
+          <!-- low-poly head -->
+          <polygon points="80,0 420,0 438,90 452,190 440,262 360,292 250,302 140,292 60,262 48,190 62,90" style="fill:var(--stem);stroke:var(--stem-edge)" stroke-width="6"/>
+          <polygon points="80,0 62,90 48,190 60,262 150,206 160,60" fill="#fff" opacity=".16"/>
+          <polygon points="420,0 438,90 452,190 440,262 350,206 340,60" fill="#000" opacity=".10"/>
+          <polygon points="60,262 140,292 250,302 360,292 440,262 350,206 250,236 150,206" fill="#000" opacity=".07"/>
+          <polygon points="80,0 420,0 404,34 96,34" fill="#000" opacity=".2"/>
+          <!-- tough eyebrows -->
+          <polygon points="150,70 224,86 222,100 148,84" fill="#2b1d16"/>
+          <polygon points="350,70 276,86 278,100 352,84" fill="#2b1d16"/>
+          <!-- chill half-lidded eyes -->
+          <g class="eye" transform="translate(195 126)">
+            <g class="eye-inner">
+              <polygon points="-22,-26 0,-36 22,-26 24,18 0,32 -24,18" fill="#2b1d16"/>
+              <polygon class="glint" points="-14,-4 -4,-8 -4,4 -14,8" fill="#fff"/>
+            </g>
+            <polygon points="-36,-48 36,-48 36,-2 -36,-12" style="fill:var(--stem)"/>
+            <line x1="-32" y1="-11" x2="32" y2="-3" stroke="#2b1d16" stroke-width="6"/>
+          </g>
+          <g class="eye" transform="translate(305 126)">
+            <g class="eye-inner">
+              <polygon points="-22,-26 0,-36 22,-26 24,18 0,32 -24,18" fill="#2b1d16"/>
+              <polygon class="glint" points="-14,-4 -4,-8 -4,4 -14,8" fill="#fff"/>
+            </g>
+            <polygon points="-36,-48 36,-48 36,-12 -36,-2" style="fill:var(--stem)"/>
+            <line x1="-32" y1="-3" x2="32" y2="-11" stroke="#2b1d16" stroke-width="6"/>
+          </g>
+          <!-- smirk + toothpick -->
+          <polyline points="214,204 256,212 282,196" fill="none" stroke="#2b1d16" stroke-width="7"/>
+          <line x1="280" y1="198" x2="324" y2="178" stroke="#d9b26a" stroke-width="5"/>
+        </svg>
+        <div class="bubble" id="bubble" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <aside class="habits" id="habits" aria-label="Daily tasks"></aside>
+
+    <section class="agenda" id="agenda" aria-label="Week agenda"></section>
+  </main>
+
+  <aside id="drawer" class="drawer" aria-label="Day details" aria-hidden="true">
+    <header>
+      <div>
+        <p id="drawerDow" class="eyebrow"></p>
+        <h2 id="drawerDate"></h2>
+      </div>
+      <button class="icon-btn" id="drawerClose" aria-label="Close">×</button>
+    </header>
+    <button class="btn primary block" id="drawerAdd">+ Add a spore to this day</button>
+    <ul id="drawerList" class="ev-list"></ul>
+  </aside>
+  <div id="scrim" class="scrim" hidden></div>
+
+  <dialog id="eventDialog" class="sheet">
+    <form id="eventForm" novalidate>
+      <header>
+        <h2 id="dlgTitle">New event</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">×</button>
+      </header>
+      <label class="field"><span>Title</span><input id="fTitle" maxlength="300" placeholder="What's sprouting?" autocomplete="off"></label>
+      <label class="field"><span>Calendar</span><select id="fCal"></select></label>
+      <label class="check"><input type="checkbox" id="fAllDay"> All day</label>
+      <div class="row">
+        <label class="field"><span>Starts</span><input type="date" id="fStartDate"></label>
+        <label class="field timef"><span>Time</span><input type="time" id="fStartTime"></label>
+      </div>
+      <div class="row">
+        <label class="field"><span>Ends</span><input type="date" id="fEndDate"></label>
+        <label class="field timef"><span>Time</span><input type="time" id="fEndTime"></label>
+      </div>
+      <label class="field"><span>Location</span><input id="fLoc" autocomplete="off"></label>
+      <label class="field"><span>Notes</span><textarea id="fDesc" rows="3"></textarea></label>
+      <p id="fNote" class="note" hidden></p>
+      <p id="fError" class="error" hidden></p>
+      <footer>
+        <button type="button" id="fDelete" class="btn danger">Delete</button>
+        <a id="fLink" class="link" target="_blank" rel="noopener">Open in Google</a>
+        <span class="grow"></span>
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" id="fSave" class="btn primary">Save</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="helpDialog" class="sheet">
+    <div class="help">
+      <header>
+        <h2>Connect your Google Calendar</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">×</button>
+      </header>
+      <p>Fungus 365 talks to Google straight from your browser. Google needs a free <b>OAuth Client ID</b> for that, which takes about 5 minutes to make once:</p>
+      <ol>
+        <li>Open <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud Console</a> and create a project (any name).</li>
+        <li>Enable the <a href="https://console.cloud.google.com/apis/library/calendar-json.googleapis.com" target="_blank" rel="noopener">Google Calendar API</a> for it.</li>
+        <li>Under <b>Google Auth Platform → Branding/Audience</b> (the OAuth consent screen), pick <b>External</b>, leave it in <b>Testing</b>, and add your own Gmail as a <b>test user</b>.</li>
+        <li>Go to <b>Clients → Create client</b>, type <b>Web application</b>, and add <code>http://localhost:8080</code> under <b>Authorized JavaScript origins</b>.</li>
+        <li>Copy the Client ID (ends in <code>.apps.googleusercontent.com</code>) into <code>config.js</code>, then reload this page.</li>
+      </ol>
+      <p class="muted">Until then you're looking at demo spores. You can add, edit and delete them to try things out — they're saved in this browser only.</p>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="app.js"></script>
+  <script src="habits.js"></script>
+  <script src="voice.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  </script>
+</body>
+</html>

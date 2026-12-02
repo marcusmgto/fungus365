@@ -1,0 +1,4 @@
+# private: Google secret, sign-in token, your tasks; never published
+data/
+.claude/
+*.lnk
