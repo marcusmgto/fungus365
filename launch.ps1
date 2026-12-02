@@ -1,19 +1,8 @@
 # One-click launcher for Fungus 365 (used by the desktop shortcut).
 # Starts the little server in the background if it isn't running, then opens the app in its own window.
-$Port = 8080
-$here = Split-Path -Parent $MyInvocation.MyCommand.Path
-$url = "http://localhost:$Port/"
-
-function Test-Up {
-  try { (Invoke-WebRequest $url -UseBasicParsing -TimeoutSec 2).StatusCode -eq 200 } catch { $false }
-}
-
-if (-not (Test-Up)) {
-  Start-Process powershell -WindowStyle Hidden -ArgumentList @(
-    '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$here\serve.ps1`"", '-Port', $Port
-  )
-  for ($i = 0; $i -lt 40 -and -not (Test-Up); $i++) { Start-Sleep -Milliseconds 250 }
-}
+# Opens the online version, so the PC doesn't need to run a server and it matches your phone.
+# (To use the old PC-only version instead, run start.bat.)
+$url = 'https://marcusmgto.github.io/fungus365/'
 
 $edge = @(
   "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
