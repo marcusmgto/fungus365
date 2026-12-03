@@ -1,0 +1,263 @@
+/* =========================================================
+   Party mode: finish a daily task and the guy partakes.
+   take-*     = his hand swings up with the goods
+   scene-*    = what happens next
+   data-geek  = 0-4, how much of today's list is done; he stays more geeked
+   html.trip-shroom / html.trip-molly = the whole screen goes with him
+   ========================================================= */
+
+/* ---------- the hand coming up (swings from the shoulder, springy) ---------- */
+.stash .prop { opacity: 0; pointer-events: none; transform-box: view-box; transform-origin: 470px 470px; }
+.toothpick, .smirk, .grin { transition: opacity .25s; }
+.grin { opacity: 0; }
+.shroom[class*="take-"] .toothpick { opacity: 0; }
+.shroom.take-joint .prop.joint,
+.shroom.take-bong .prop.bong,
+.shroom.take-shroomy .prop.shroomy,
+.shroom.take-bottle .prop.bottle,
+.shroom.take-molly .prop.molly { animation: reach 1.8s linear forwards; }
+@keyframes reach {
+  0%   { opacity: 0; rotate: 42deg; animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+  8%   { opacity: 1; }
+  24%  { rotate: -4deg; animation-timing-function: ease-in-out; }
+  31%  { rotate: 2deg; animation-timing-function: ease-in-out; }
+  37%  { rotate: 0deg; }
+  45%  { rotate: -1.5deg; }   /* little pull */
+  55%  { rotate: 0deg; }
+  64%  { rotate: -1.5deg; }   /* another one */
+  76%  { rotate: 0deg; opacity: 1; animation-timing-function: cubic-bezier(.6, 0, .9, .4); }
+  100% { rotate: 44deg; opacity: 0; }
+}
+/* head leans into it while he takes it */
+.shroom[class*="take-"] .body { animation: lean-in 1.8s ease-in-out; }
+@keyframes lean-in { 0%, 100% { translate: 0 0; } 30%, 70% { translate: 6px 4px; } 50% { translate: 8px 2px; } }
+
+.ember { transform-box: fill-box; transform-origin: center; animation: ember .45s ease-in-out infinite alternate; }
+@keyframes ember { to { fill: #ffd23a; scale: 1.4; } }
+.puffs circle { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.shroom.take-joint .puffs circle, .shroom.take-bong .puffs circle { animation: puff 1.1s cubic-bezier(.2, .7, .4, 1) .7s infinite; }
+.shroom.take-joint .puffs circle:nth-child(2), .shroom.take-bong .puffs circle:nth-child(2) { animation-delay: .95s; }
+.shroom.take-joint .puffs circle:nth-child(3), .shroom.take-bong .puffs circle:nth-child(3) { animation-delay: 1.2s; }
+@keyframes puff { from { opacity: .95; scale: .3; } to { opacity: 0; scale: 2; translate: 46px -80px; } }
+
+/* bong: bubbles rip, chamber fills with smoke */
+.bong-smoke { opacity: 0; }
+.shroom.take-bong .bong-smoke { animation: chamber 1.8s ease-in-out forwards; }
+@keyframes chamber { 0%, 30% { opacity: 0; } 60% { opacity: .85; } 72% { opacity: .85; } 80%, 100% { opacity: 0; } }
+.bubble-b { transform-box: fill-box; transform-origin: center; opacity: 0; }
+.shroom.take-bong .bubble-b { animation: rip .35s ease-in infinite .55s; }
+.shroom.take-bong .bubble-b:nth-of-type(2) { animation-delay: .65s; }
+.shroom.take-bong .bubble-b:nth-of-type(3) { animation-delay: .75s; }
+@keyframes rip { from { opacity: .9; translate: 0 6px; } to { opacity: 0; translate: 0 -26px; scale: 1.5; } }
+
+.nibble { transform-box: fill-box; transform-origin: 20% 60%; }
+.shroom.take-shroomy .nibble { animation: nibble 1.8s ease-in-out forwards; }
+@keyframes nibble { 0%, 38% { scale: 1; } 44% { scale: .78 .9; } 50% { scale: .8; } 56% { scale: .52 .7; } 62% { scale: .55; } 68% { scale: .2; } 72%, 100% { scale: 0; } }
+
+.glugger { transform-box: view-box; transform-origin: 262px 208px; }
+.shroom.take-bottle .glugger { animation: glug 1.8s ease-in-out; }
+@keyframes glug { 0%, 30% { rotate: 0deg; } 40% { rotate: 14deg; } 48% { rotate: 8deg; } 56% { rotate: 16deg; } 64% { rotate: 9deg; } 72% { rotate: 18deg; } 80%, 100% { rotate: 0deg; } }
+
+.pill { transform-box: fill-box; transform-origin: center; }
+.shroom.take-molly .pill { animation: pill-pop 1.8s ease-in forwards; }
+@keyframes pill-pop { 0%, 40% { scale: 1; translate: 0 0; } 52% { scale: .8; translate: -18px 4px; } 58%, 100% { scale: 0; translate: -22px 4px; } }
+
+/* ---------- how geeked he is all day ---------- */
+.lid { transition: translate 1.2s cubic-bezier(.4, 0, .2, 1); }
+.bags, .blush, .haze { opacity: 0; transition: opacity 1.2s ease; }
+.shroom[data-geek="1"] .lid { translate: 0 6px; }
+.shroom[data-geek="1"] .bags { opacity: .35; }
+.shroom[data-geek="2"] .lid { translate: 0 11px; }
+.shroom[data-geek="2"] .bags { opacity: .6; }
+.shroom[data-geek="2"] .blush { opacity: .35; }
+.shroom[data-geek="3"] .lid { translate: 0 16px; }
+.shroom[data-geek="3"] .bags, .shroom[data-geek="4"] .bags { opacity: .85; }
+.shroom[data-geek="3"] .blush { opacity: .55; }
+.shroom[data-geek="3"] .haze { opacity: .35; }
+.shroom[data-geek="4"] .lid { translate: 0 21px; }
+.shroom[data-geek="4"] .blush { opacity: .75; }
+.shroom[data-geek="4"] .haze { opacity: .55; }
+.stem { transform-origin: 50% 100%; }
+/* always breathing a little, so he never looks frozen */
+.stem { animation: breathe 3.2s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { scale: 1 1; } 50% { scale: 1.012 1.018; } }
+.shroom[data-geek="2"] .stem { animation: sway 3.4s ease-in-out infinite alternate; --sway: 2deg; }
+.shroom[data-geek="3"] .stem { animation: sway 2.8s ease-in-out infinite alternate; --sway: 4deg; }
+.shroom[data-geek="4"] .stem { animation: sway 2.2s ease-in-out infinite alternate; --sway: 6deg; }
+@keyframes sway { from { rotate: calc(var(--sway) * -1); scale: 1 1; } 50% { scale: 1.01 1.015; } to { rotate: var(--sway); scale: 1 1; } }
+.shroom[data-geek="3"] .cap-shape { animation: hue 14s linear infinite; }
+.shroom[data-geek="4"] .cap-shape { animation: hue 5s linear infinite; }
+@keyframes hue { to { filter: hue-rotate(360deg); } }
+.haze circle { transform-box: fill-box; transform-origin: center; animation: drift 6s ease-in-out infinite alternate; }
+.haze circle:nth-child(2n) { animation-delay: -3s; }
+@keyframes drift { to { translate: 14px -10px; scale: 1.15; } }
+
+/* ---------- the pile: snacks, bottles and baby shrooms build up all day ---------- */
+.stash-pile { position: absolute; left: 0; right: 0; bottom: 0; height: 22%; z-index: 3; pointer-events: none; }
+.pile-item {
+  position: absolute; translate: -50% 0; line-height: 1;
+  filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .45));
+  animation: idle-bob 3s ease-in-out infinite alternate;
+}
+.pile-item.new { animation: drop-in .9s cubic-bezier(.3, 1.6, .5, 1) both, idle-bob 3s ease-in-out .9s infinite alternate; }
+@keyframes drop-in { from { translate: -50% -340px; rotate: -200deg; opacity: 0; } 60% { opacity: 1; } }
+@keyframes idle-bob { from { rotate: var(--r, 0deg); } to { rotate: calc(var(--r, 0deg) + 6deg); translate: -50% -3px; } }
+
+/* ---------- scene extras (made by party.js) ---------- */
+.scene-fx { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.scene-fx > * { position: absolute; }
+@keyframes poof-in { from { scale: .2; opacity: 0; } 70% { scale: 1.06; } }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* SHROOMS: he lifts off and the whole screen melts into a rainbow */
+.shroom.scene-shroomy { animation: floaty 6.5s cubic-bezier(.45, 0, .55, 1); }
+@keyframes floaty {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  12% { translate: 0 10px; rotate: 0deg; }            /* crouch */
+  26% { translate: -40px -150px; rotate: -8deg; }
+  40% { translate: 30px -210px; rotate: 9deg; }
+  54% { translate: -24px -240px; rotate: -10deg; }
+  68% { translate: 36px -190px; rotate: 7deg; }
+  84% { translate: -10px -80px; rotate: -3deg; }
+}
+.shroom.scene-shroomy .stem { animation: spin-wobble 6.5s ease-in-out; }
+@keyframes spin-wobble { 0%, 100% { rotate: 0deg; scale: 1; } 30% { rotate: 20deg; scale: 1.05 .95; } 50% { rotate: -25deg; scale: .95 1.06; } 70% { rotate: 15deg; scale: 1.04 .97; } }
+.fx-trail { z-index: 0; opacity: .35; filter: blur(2px); }
+
+html.trip-shroom body { animation: trip-hue 2.2s linear infinite; }
+@keyframes trip-hue { from { filter: hue-rotate(0deg) saturate(1.9) contrast(1.05); } to { filter: hue-rotate(360deg) saturate(1.9) contrast(1.05); } }
+html.trip-shroom .layout, html.trip-shroom .topbar { animation: melt 3.2s ease-in-out infinite; transform-origin: 50% 50%; }
+@keyframes melt {
+  0%, 100% { transform: none; }
+  25% { transform: skew(2.5deg, .8deg) scale(1.015); }
+  50% { transform: skew(-2deg, -1.5deg) scale(.99, 1.02); }
+  75% { transform: skew(1.5deg, -.6deg) scale(1.01, .985); }
+}
+html.trip-shroom .btn, html.trip-shroom .spot, html.trip-shroom .hb, html.trip-shroom .ev { animation: jelly 1.1s ease-in-out infinite; }
+html.trip-shroom .spot:nth-child(2n), html.trip-shroom .hb:nth-child(2n), html.trip-shroom .btn:nth-child(2n) { animation-delay: -.55s; }
+html.trip-shroom .spot:nth-child(3n), html.trip-shroom .hb:nth-child(3n) { animation-delay: -.3s; }
+@keyframes jelly { 0%, 100% { scale: 1 1; rotate: 0deg; } 25% { scale: 1.08 .93; rotate: -2deg; } 50% { scale: .94 1.07; rotate: 2deg; } 75% { scale: 1.04 .97; rotate: -1deg; } }
+
+.trip-fx { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; animation: fade-in .8s ease; }
+.trip-fx.leaving { opacity: 0; transition: opacity .9s ease; }
+.trip-fx > div { position: absolute; }
+.trip-swirl {
+  left: 50%; top: 50%; width: 220vmax; height: 220vmax; translate: -50% -50%;
+  background: conic-gradient(#ff004c, #ff9a00, #fff200, #00ff6a, #00c8ff, #8a2bff, #ff004c);
+  mix-blend-mode: color; opacity: .38; filter: blur(30px); animation: spin 7s linear infinite;
+}
+.trip-rings {
+  inset: -20%;
+  background: repeating-radial-gradient(circle at 50% 45%, rgba(255,255,255,.0) 0 18px, rgba(255,0,200,.35) 22px, rgba(0,255,220,.35) 30px, rgba(255,255,255,0) 36px 54px);
+  mix-blend-mode: overlay; animation: tunnel 1.6s linear infinite;
+}
+@keyframes tunnel { from { scale: 1; } to { scale: 1.42; } }
+.trip-kaleido {
+  left: 50%; top: 45%; width: 70vmin; height: 70vmin; translate: -50% -50%; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.0) 0 10deg, rgba(255,255,255,.28) 10deg 20deg);
+  mix-blend-mode: overlay; animation: spin 4s linear infinite reverse, breathe-big 2s ease-in-out infinite alternate;
+}
+@keyframes breathe-big { from { scale: .8; } to { scale: 1.35; } }
+.trip-emoji { font-size: clamp(26px, 5vw, 60px); animation: float-up var(--d, 4s) linear forwards; }
+@keyframes float-up {
+  from { translate: 0 0; rotate: 0deg; opacity: 0; }
+  10% { opacity: 1; }
+  to { translate: var(--dx, 0) -110vh; rotate: var(--rot, 360deg); opacity: .9; }
+}
+@keyframes spin { to { rotate: 360deg; } }
+
+/* WEED: red eyes, couch shows up, he sinks into it */
+.shroom.scene-joint, .shroom.scene-bong { animation: lean 5.5s linear; }
+@keyframes lean {
+  0% { translate: 0 0; rotate: 0deg; animation-timing-function: cubic-bezier(.3, 1.4, .6, 1); }
+  14% { translate: 0 22px; rotate: -10deg; animation-timing-function: ease-in-out; }
+  22% { translate: 0 18px; rotate: -7.5deg; animation-timing-function: ease-in-out; }
+  50% { translate: 0 20px; rotate: -8.5deg; animation-timing-function: ease-in-out; }
+  84% { translate: 0 19px; rotate: -8deg; animation-timing-function: cubic-bezier(.5, 0, .7, .4); }
+  100% { translate: 0 0; rotate: 0deg; }
+}
+.shroom.scene-joint .scene-fx, .shroom.scene-bong .scene-fx { animation: lean-undo 5.5s linear; transform-origin: 50% 100%; }
+@keyframes lean-undo {
+  0% { translate: 0 0; rotate: 0deg; animation-timing-function: cubic-bezier(.3, 1.4, .6, 1); }
+  14% { translate: 0 -22px; rotate: 10deg; animation-timing-function: ease-in-out; }
+  22% { translate: 0 -18px; rotate: 7.5deg; animation-timing-function: ease-in-out; }
+  50% { translate: 0 -20px; rotate: 8.5deg; animation-timing-function: ease-in-out; }
+  84% { translate: 0 -19px; rotate: 8deg; animation-timing-function: cubic-bezier(.5, 0, .7, .4); }
+  100% { translate: 0 0; rotate: 0deg; }
+}
+.shroom.scene-joint .stem, .shroom.scene-bong .stem { animation: chill-breathe 2.4s ease-in-out infinite; }
+@keyframes chill-breathe { 0%, 100% { scale: 1 1; } 50% { scale: 1.02 1.03; } }
+.shroom.scene-joint .eye-inner polygon:first-child, .shroom.scene-bong .eye-inner polygon:first-child { fill: #9e1f33; }
+.shroom.scene-joint .lid, .shroom.scene-bong .lid { translate: 0 20px; }
+.shroom.scene-joint .bags, .shroom.scene-bong .bags { opacity: 1; }
+.fx-couch-back, .fx-couch-front { left: 50%; translate: -50% 0; width: 78%; animation: poof-in .6s cubic-bezier(.3, 1.6, .5, 1); }
+.fx-couch-back { z-index: -1; bottom: 3%; }
+.fx-couch-front { bottom: 0; }
+.fx-cloud { font-size: clamp(22px, 4vw, 44px); animation: cloud 2.6s cubic-bezier(.2, .6, .4, 1) infinite; }
+@keyframes cloud { from { opacity: .9; translate: 0 0; scale: .5; } to { opacity: 0; translate: 50px -130px; scale: 1.8; } }
+.fx-zz { font: 800 clamp(16px, 2.6vw, 28px) "Fredoka", sans-serif; color: #cfe3ff; animation: cloud 3s ease-out infinite; }
+
+/* ALCOHOL: drunk stumble with stars and hiccups */
+.shroom.scene-bottle { animation: stumble 5.5s cubic-bezier(.45, 0, .55, 1); }
+@keyframes stumble {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  10% { translate: -36px 4px; rotate: -10deg; }
+  20% { translate: -30px 6px; rotate: -7deg; }
+  32% { translate: 30px 8px; rotate: 9deg; }
+  44% { translate: -22px 2px; rotate: -8deg; }
+  56% { translate: 34px 10px; rotate: 11deg; }
+  64% { translate: 24px 8px; rotate: 7deg; }
+  78% { translate: -14px 4px; rotate: -5deg; }
+  90% { translate: 6px 2px; rotate: 2deg; }
+}
+.shroom.scene-bottle .blush { opacity: 1; }
+.shroom.scene-bottle .lid { translate: 0 14px; }
+.shroom.scene-bottle .eye-inner { animation: woozy 1s ease-in-out infinite; }
+@keyframes woozy { 0%, 100% { translate: -4px 0; } 50% { translate: 4px 3px; } }
+.fx-stars { left: 50%; top: 58%; width: 34%; aspect-ratio: 3 / 1; translate: -50% 0; animation: spin 1.3s linear infinite; }
+.fx-stars span { position: absolute; font-size: clamp(16px, 2.6vw, 30px); animation: spin 1.3s linear infinite reverse; }
+.fx-hic {
+  font: 800 clamp(14px, 2.2vw, 24px) "Fredoka", sans-serif; color: #fff;
+  background: #ff6b7d; padding: 2px 10px; border-radius: 999px; animation: hic 1.4s cubic-bezier(.2, .8, .3, 1) forwards;
+}
+@keyframes hic { from { opacity: 0; scale: .3; } 18% { opacity: 1; scale: 1.2; } 30% { scale: 1; } to { opacity: 0; translate: 0 -100px; } }
+
+/* MOLLY (weekly goal): full rave. Strobes, lasers, disco ball, he dances his face off */
+.shroom.scene-molly { animation: rave-bounce .47s cubic-bezier(.3, 0, .3, 1) infinite; }
+@keyframes rave-bounce { 0%, 100% { translate: 0 0; } 45% { translate: 0 -34px; } 70% { translate: 0 4px; } }
+.shroom.scene-molly .stem { animation: rave-groove .94s ease-in-out infinite; }
+@keyframes rave-groove { 0%, 100% { rotate: -9deg; scale: 1 1; } 25% { scale: 1.04 .96; } 50% { rotate: 9deg; scale: 1 1; } 75% { scale: 1.04 .96; } }
+.shroom.scene-molly .arm-l { animation: rave-arm .47s ease-in-out infinite alternate; }
+@keyframes rave-arm { from { rotate: -25deg; } to { rotate: 35deg; } }
+.shroom.scene-molly .eye-inner { scale: 1.45; }
+.shroom.scene-molly .eye-inner polygon:first-child { animation: pupil-rainbow .47s steps(1) infinite; }
+@keyframes pupil-rainbow { 0% { fill: #2b1d16; } 33% { fill: #ff2bd6; } 66% { fill: #2bf3ff; } }
+.shroom.scene-molly .lid { translate: 0 -10px; }
+.shroom.scene-molly .smirk, .shroom.scene-molly .toothpick { opacity: 0; }
+.shroom.scene-molly .grin { opacity: 1; }
+.shroom.scene-molly .blush { opacity: .8; }
+.shroom.scene-molly .cap-shape { animation: hue .94s linear infinite; }
+
+html.trip-molly body { animation: rave-hue 1.88s steps(8) infinite; }
+@keyframes rave-hue { from { filter: hue-rotate(0deg) saturate(2.2) brightness(1.05); } to { filter: hue-rotate(360deg) saturate(2.2) brightness(1.05); } }
+html.trip-molly .layout { animation: thump .47s cubic-bezier(.2, 0, .3, 1) infinite; transform-origin: 50% 40%; }
+@keyframes thump { 0% { transform: scale(1.03); } 40%, 100% { transform: scale(1); } }
+html.trip-molly .btn, html.trip-molly .spot, html.trip-molly .hb { animation: jelly .47s ease-in-out infinite; }
+.trip-strobe { inset: 0; background: #fff; mix-blend-mode: overlay; animation: strobe .235s steps(1) infinite; }
+@keyframes strobe { 0% { opacity: .55; } 50% { opacity: 0; } }
+.trip-dark { inset: 0; background: radial-gradient(circle at 50% 40%, transparent 30%, rgba(5, 0, 25, .55)); }
+.trip-laser {
+  top: -10vh; width: 6px; height: 160vh; border-radius: 6px;
+  background: linear-gradient(var(--c, #ff2bd6), transparent 85%);
+  box-shadow: 0 0 18px 4px var(--c, #ff2bd6); mix-blend-mode: screen; transform-origin: 50% 0;
+  animation: laser 1.88s ease-in-out infinite alternate;
+}
+@keyframes laser { from { rotate: var(--a1, -40deg); } to { rotate: var(--a2, 40deg); } }
+.trip-disco { left: 50%; top: 2vh; translate: -50% 0; font-size: clamp(54px, 10vw, 120px); animation: disco-drop .8s cubic-bezier(.3, 1.6, .5, 1), spin 2s linear infinite; filter: drop-shadow(0 0 24px #fff); }
+@keyframes disco-drop { from { translate: -50% -200px; } }
+.trip-glow { font-size: clamp(28px, 5vw, 56px); animation: glow-spin 1s linear infinite; filter: drop-shadow(0 0 12px currentColor); }
+@keyframes glow-spin { to { rotate: 360deg; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .shroom, .shroom *, .trip-fx, .trip-fx *, html[class*="trip-"] body, html[class*="trip-"] .layout { animation: none !important; }
+}

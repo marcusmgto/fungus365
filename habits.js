@@ -43,6 +43,7 @@
     reward: 'Pizza night 🍕',
     bonus: 20,         // extra points for finishing every task in a day
     claimed: {},       // { weekStartYmd: true }
+    party: {},         // { today: { weed, drink, shroom } } for the snack / bottle pile
   });
 
   function normalize(d) {
@@ -58,6 +59,7 @@
       reward: typeof d.reward === 'string' ? d.reward : base.reward,
       bonus: Math.max(0, Number(d.bonus ?? base.bonus) || 0),
       claimed: d.claimed && typeof d.claimed === 'object' ? d.claimed : {},
+      party: d.party && typeof d.party === 'object' ? d.party : {}, // { today: { weed, drink, shroom } }
       updatedAt: Number(d.updatedAt) || 0, // newest copy wins when phone and PC sync
     };
   }
@@ -213,61 +215,29 @@
     } else {
       line = V ? V.line('taskDone', task.name) : pick(['Nice!', 'Look at you go!']); extra = `+${task.points} pts`; spores = 9;
     }
-    const kind = pick(Object.keys(PARTY));
-    cheer([line, ' ', h('b', {}, extra), h('br'), h('i', {}, pick(PARTY[kind]))], spores);
+    // party mode: weekly goal = molly; otherwise weed, shrooms or a drink
+    const P = window.toadstoolParty;
+    const kind = P ? (extra === '🎉' ? 'molly' : P.randomKind()) : null;
+    cheer([line, ' ', h('b', {}, extra)].concat(kind ? [h('br'), h('i', {}, P.quip(kind))] : []), spores);
     if (V) V.speak(line);
-    partake(kind);
+    if (kind) {
+      P.partake(kind, () => {
+        // when it hits, add to today's pile (snacks / bottles / baby shrooms)
+        const g = P.group(kind);
+        if (!g) return;
+        const tk = ymd(today());
+        const cur = (data.party[tk] = data.party[tk] || {});
+        for (const k of Object.keys(data.party)) if (k !== tk) delete data.party[k];
+        cur[g] = (cur[g] || 0) + 1;
+        save(); render();
+      });
+    }
   }
-
-  // ---------- party mode: he takes something, then it hits ----------
-  const PARTY = {
-    joint: ['*puff puff* 🌿', 'Pass that. Oh wait, it\'s mine. 🌿', 'Couch time, baby. 🛋️'],
-    shroomy: ['Whoa… the colors, man 🍄🌈', 'I can taste the rainbow 🌈', 'Bro I\'m floatin\' 🍄'],
-    bottle: ['*hic* 🍺', 'Just one more… *hic* 🍻', 'I\'m not drunk, YOU\'RE drunk 🍺'],
-  };
-  const COUCH_BACK = '<svg viewBox="0 0 600 220"><polygon points="20,40 60,8 540,8 580,40 580,220 20,220" fill="#7a3f9e" stroke="#3d1a55" stroke-width="8"/><polygon points="60,8 300,8 300,220 20,220 20,40" fill="#fff" opacity=".08"/><line x1="200" y1="20" x2="200" y2="210" stroke="#3d1a55" stroke-opacity=".5" stroke-width="5"/><line x1="400" y1="20" x2="400" y2="210" stroke="#3d1a55" stroke-opacity=".5" stroke-width="5"/></svg>';
-  const COUCH_FRONT = '<svg viewBox="0 0 600 170"><polygon points="0,30 80,20 80,170 0,170" fill="#8e4cb6" stroke="#3d1a55" stroke-width="8"/><polygon points="520,20 600,30 600,170 520,170" fill="#6d3590" stroke="#3d1a55" stroke-width="8"/><polygon points="70,70 530,70 540,140 60,140" fill="#9b58c4" stroke="#3d1a55" stroke-width="8"/><polygon points="60,140 540,140 540,160 60,160" fill="#3d1a55"/><polygon points="90,160 120,160 116,170 94,170" fill="#2a1238"/><polygon points="480,160 510,160 506,170 484,170" fill="#2a1238"/></svg>';
-  let partyTimers = [];
-  function partake(kind) {
-    const shroom = document.querySelector('.shroom');
-    if (!shroom) return;
-    partyTimers.forEach(clearTimeout); partyTimers = [];
-    shroom.classList.remove(...[...shroom.classList].filter((c) => /^(take|scene)-/.test(c)));
-    const old = shroom.querySelector('.scene-fx'); if (old) old.remove();
-    void shroom.offsetWidth;
-    shroom.classList.add('take-' + kind);
-    partyTimers.push(setTimeout(() => {
-      shroom.classList.remove('take-' + kind);
-      shroom.classList.add('scene-' + kind);
-      const fx = h('div', { class: 'scene-fx', 'aria-hidden': 'true' });
-      const put = (cls, style, html) => { const el = h('div', { class: cls }); if (style) el.style.cssText = style; if (html) el.innerHTML = html; fx.append(el); return el; };
-      if (kind === 'shroomy') {
-        put('fx-aura'); put('fx-rainbow');
-        ['✨', '🌈', '🍄', '✨', '💫', '🌈', '✨'].forEach((e, i) =>
-          put('fx-sparkle', `left:${10 + Math.random() * 80}%;top:${20 + Math.random() * 65}%;animation-delay:${(i * 0.22).toFixed(2)}s`).textContent = e);
-      } else if (kind === 'joint') {
-        put('fx-couch-back', '', COUCH_BACK); put('fx-couch-front', '', COUCH_FRONT);
-        [0, 0.8, 1.6].forEach((d) => put('fx-cloud', `left:56%;top:58%;animation-delay:${d}s`).textContent = '💨');
-      } else {
-        const stars = put('fx-stars');
-        [[0, 30], [42, 0], [84, 30], [42, 62]].forEach(([x, y]) => { const s = h('span', {}, '⭐'); s.style.left = x + '%'; s.style.top = y + '%'; stars.append(s); });
-        [0.3, 1.5, 2.7, 3.7].forEach((d, i) => partyTimers.push(setTimeout(() => {
-          const hic = put('fx-hic', `left:${i % 2 ? 60 : 30}%;top:62%`); hic.textContent = 'hic!';
-          hic.addEventListener('animationend', () => hic.remove());
-        }, d * 1000)));
-      }
-      shroom.append(fx);
-    }, 1500));
-    partyTimers.push(setTimeout(() => {
-      shroom.classList.remove('scene-' + kind);
-      const fx = shroom.querySelector('.scene-fx'); if (fx) fx.remove();
-    }, 1500 + 5000));
-  }
-  window.toadstoolPartake = partake; // e.g. toadstoolPartake('joint') to preview a scene
 
   window.toadstoolCheer = (msg, spores) => cheer(msg, spores);
   window.toadstoolHabits = {
     remaining: () => data.tasks.filter((x) => !isDone(x.id, ymd(today()))).map((x) => x.name.charAt(0).toLowerCase() + x.name.slice(1)),
+    rerender: () => render(),
   };
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
@@ -321,6 +291,7 @@
     // the more of today's tasks are done, the more geeked he stays (0 = sober, 4 = gone)
     const shroomEl = document.querySelector('.shroom');
     if (shroomEl) shroomEl.dataset.geek = data.tasks.length ? String(Math.ceil((doneCount / data.tasks.length) * 4)) : '0';
+    if (window.toadstoolParty) window.toadstoolParty.pile(data.party[tKey] || {});
 
     if (editing) { root.replaceChildren(head, listEditor()); root.querySelector('textarea').focus(); return; }
 

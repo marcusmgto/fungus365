@@ -22,6 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="party.css">
 </head>
 <body>
   <div class="fireflies" aria-hidden="true">
@@ -192,7 +193,13 @@
           <ellipse class="blush" cx="140" cy="200" rx="30" ry="14" fill="#ff6b7d"/>
           <ellipse class="blush" cx="360" cy="200" rx="30" ry="14" fill="#ff6b7d"/>
           <!-- smirk + toothpick -->
-          <polyline points="214,204 256,212 282,196" fill="none" stroke="#2b1d16" stroke-width="7"/>
+          <polyline class="smirk" points="214,204 256,212 282,196" fill="none" stroke="#2b1d16" stroke-width="7"/>
+          <!-- huge grin (molly) -->
+          <g class="grin">
+            <polygon points="176,196 324,196 306,236 250,252 194,236" fill="#2b1d16"/>
+            <polygon points="184,198 316,198 310,212 190,212" fill="#fff"/>
+            <polygon points="214,236 286,236 270,248 230,248" fill="#e0475a"/>
+          </g>
           <line class="toothpick" x1="280" y1="198" x2="324" y2="178" stroke="#d9b26a" stroke-width="5"/>
 
           <!-- haze that hangs around his head the more geeked he gets -->
@@ -212,6 +219,33 @@
               <g class="puffs" fill="#e4e7ee">
                 <circle cx="326" cy="184" r="12"/><circle cx="334" cy="176" r="16"/><circle cx="330" cy="170" r="20"/>
               </g>
+            </g>
+            <g class="prop bong">
+              <polyline points="470,470 410,360 316,292" fill="none" style="stroke:var(--stem)" stroke-width="34"/>
+              <!-- glass tube from his mouth down to the water chamber -->
+              <polygon points="248,200 278,200 280,330 246,330" fill="#9be7ff" fill-opacity=".35" stroke="#c9f3ff" stroke-width="4"/>
+              <polygon class="bong-smoke" points="250,204 276,204 278,326 248,326" fill="#f2f2f2"/>
+              <ellipse cx="263" cy="368" rx="46" ry="42" fill="#9be7ff" fill-opacity=".35" stroke="#c9f3ff" stroke-width="4"/>
+              <ellipse cx="263" cy="382" rx="40" ry="24" fill="#3ec7a0" fill-opacity=".7"/>
+              <circle class="bubble-b" cx="252" cy="384" r="5" fill="#e6fffa"/>
+              <circle class="bubble-b" cx="268" cy="388" r="4" fill="#e6fffa"/>
+              <circle class="bubble-b" cx="276" cy="380" r="6" fill="#e6fffa"/>
+              <!-- downstem + bowl -->
+              <line x1="290" y1="370" x2="326" y2="340" stroke="#c9f3ff" stroke-width="7"/>
+              <polygon points="318,330 342,330 336,346 324,346" fill="#7fd4ff" stroke="#c9f3ff" stroke-width="3"/>
+              <circle class="ember" cx="330" cy="330" r="6" fill="#ff7a1a"/>
+              <g class="puffs" fill="#e4e7ee">
+                <circle cx="282" cy="196" r="12"/><circle cx="290" cy="186" r="16"/><circle cx="286" cy="178" r="20"/>
+              </g>
+              <polygon points="282,276 306,268 322,284 318,308 294,316 278,300" style="fill:var(--stem);stroke:var(--stem-edge)" stroke-width="4"/>
+            </g>
+            <g class="prop molly">
+              <polyline points="470,470 400,330 300,236" fill="none" style="stroke:var(--stem)" stroke-width="34"/>
+              <g class="pill">
+                <ellipse cx="270" cy="210" rx="16" ry="11" fill="#ff8fd8" stroke="#c2409a" stroke-width="3"/>
+                <path d="M270 216 l-6 -6 a3.5 3.5 0 0 1 6 -4 a3.5 3.5 0 0 1 6 4z" fill="#fff"/>
+              </g>
+              <polygon points="282,216 306,208 322,224 318,248 294,256 278,240" style="fill:var(--stem);stroke:var(--stem-edge)" stroke-width="4"/>
             </g>
             <g class="prop shroomy">
               <polyline points="470,460 400,330 300,252" fill="none" style="stroke:var(--stem)" stroke-width="34"/>
@@ -314,6 +348,7 @@
   <script src="app.js"></script>
   <script src="habits.js"></script>
   <script src="voice.js"></script>
+  <script src="party.js"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   </script>
