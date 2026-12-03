@@ -171,20 +171,70 @@
               <polygon points="-22,-26 0,-36 22,-26 24,18 0,32 -24,18" fill="#2b1d16"/>
               <polygon class="glint" points="-14,-4 -4,-8 -4,4 -14,8" fill="#fff"/>
             </g>
-            <polygon points="-36,-48 36,-48 36,-2 -36,-12" style="fill:var(--stem)"/>
-            <line x1="-32" y1="-11" x2="32" y2="-3" stroke="#2b1d16" stroke-width="6"/>
+            <g class="lid">
+              <polygon points="-36,-60 36,-60 36,-2 -36,-12" style="fill:var(--stem)"/>
+              <line x1="-32" y1="-11" x2="32" y2="-3" stroke="#2b1d16" stroke-width="6"/>
+            </g>
+            <polygon class="bags" points="-28,30 0,40 28,30 22,44 0,50 -22,44" fill="#e0475a"/>
           </g>
           <g class="eye" transform="translate(305 126)">
             <g class="eye-inner">
               <polygon points="-22,-26 0,-36 22,-26 24,18 0,32 -24,18" fill="#2b1d16"/>
               <polygon class="glint" points="-14,-4 -4,-8 -4,4 -14,8" fill="#fff"/>
             </g>
-            <polygon points="-36,-48 36,-48 36,-12 -36,-2" style="fill:var(--stem)"/>
-            <line x1="-32" y1="-3" x2="32" y2="-11" stroke="#2b1d16" stroke-width="6"/>
+            <g class="lid">
+              <polygon points="-36,-60 36,-60 36,-12 -36,-2" style="fill:var(--stem)"/>
+              <line x1="-32" y1="-3" x2="32" y2="-11" stroke="#2b1d16" stroke-width="6"/>
+            </g>
+            <polygon class="bags" points="-28,30 0,40 28,30 22,44 0,50 -22,44" fill="#e0475a"/>
           </g>
+          <!-- rosy cheeks once he's feeling it -->
+          <ellipse class="blush" cx="140" cy="200" rx="30" ry="14" fill="#ff6b7d"/>
+          <ellipse class="blush" cx="360" cy="200" rx="30" ry="14" fill="#ff6b7d"/>
           <!-- smirk + toothpick -->
           <polyline points="214,204 256,212 282,196" fill="none" stroke="#2b1d16" stroke-width="7"/>
-          <line x1="280" y1="198" x2="324" y2="178" stroke="#d9b26a" stroke-width="5"/>
+          <line class="toothpick" x1="280" y1="198" x2="324" y2="178" stroke="#d9b26a" stroke-width="5"/>
+
+          <!-- haze that hangs around his head the more geeked he gets -->
+          <g class="haze" fill="#cfd3dc">
+            <circle cx="40" cy="60" r="34"/><circle cx="470" cy="40" r="30"/><circle cx="500" cy="150" r="26"/>
+            <circle cx="10" cy="170" r="24"/><circle cx="430" cy="-10" r="22"/>
+          </g>
+
+          <!-- what he reaches for when you finish a daily task -->
+          <g class="stash">
+            <g class="prop joint">
+              <polyline points="470,460 410,320 334,232" fill="none" style="stroke:var(--stem)" stroke-width="34"/>
+              <line x1="258" y1="207" x2="318" y2="197" stroke="#f7f3e8" stroke-width="10" stroke-linecap="round"/>
+              <line x1="300" y1="200" x2="318" y2="197" stroke="#c9a46a" stroke-width="10" stroke-linecap="round"/>
+              <circle class="ember" cx="321" cy="196" r="7" fill="#ff7a1a"/>
+              <polygon points="312,212 336,204 352,220 348,244 324,252 308,236" style="fill:var(--stem);stroke:var(--stem-edge)" stroke-width="4"/>
+              <g class="puffs" fill="#e4e7ee">
+                <circle cx="326" cy="184" r="12"/><circle cx="334" cy="176" r="16"/><circle cx="330" cy="170" r="20"/>
+              </g>
+            </g>
+            <g class="prop shroomy">
+              <polyline points="470,460 400,330 300,252" fill="none" style="stroke:var(--stem)" stroke-width="34"/>
+              <g class="nibble">
+                <polygon points="268,196 286,196 290,232 264,232" fill="#f6ead2" stroke="#b9a37c" stroke-width="3"/>
+                <polygon points="236,200 248,176 277,164 306,176 318,200" fill="#d93b30" stroke="#7f1a14" stroke-width="4"/>
+                <circle cx="260" cy="186" r="6" fill="#fff"/><circle cx="284" cy="176" r="5" fill="#fff"/><circle cx="302" cy="190" r="5" fill="#fff"/>
+              </g>
+              <polygon points="272,226 296,218 312,234 308,258 284,266 268,250" style="fill:var(--stem);stroke:var(--stem-edge)" stroke-width="4"/>
+            </g>
+            <g class="prop bottle">
+              <polyline points="470,460 420,290 322,150" fill="none" style="stroke:var(--stem)" stroke-width="34"/>
+              <g transform="rotate(40 262 208)"><g class="glugger">
+                <polygon points="257,208 267,208 268,178 256,178" fill="#3f7a3a"/>
+                <polygon points="256,178 268,178 282,160 242,160" fill="#4e8f47"/>
+                <polygon points="242,160 282,160 282,84 242,84" fill="#4e8f47" stroke="#25501f" stroke-width="3"/>
+                <polygon points="244,150 254,150 254,92 244,92" fill="#fff" opacity=".3"/>
+                <polygon points="242,138 282,138 282,108 242,108" fill="#f3e3b5"/>
+                <polygon points="255,206 269,206 269,212 255,212" fill="#c9a46a"/>
+              </g></g>
+              <polygon points="299,126 323,118 339,134 335,158 311,166 295,150" style="fill:var(--stem);stroke:var(--stem-edge)" stroke-width="4"/>
+            </g>
+          </g>
         </svg>
         <div class="bubble" id="bubble" aria-live="polite"></div>
       </div>

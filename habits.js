@@ -213,9 +213,57 @@
     } else {
       line = V ? V.line('taskDone', task.name) : pick(['Nice!', 'Look at you go!']); extra = `+${task.points} pts`; spores = 9;
     }
-    cheer([line, ' ', h('b', {}, extra)], spores);
+    const kind = pick(Object.keys(PARTY));
+    cheer([line, ' ', h('b', {}, extra), h('br'), h('i', {}, pick(PARTY[kind]))], spores);
     if (V) V.speak(line);
+    partake(kind);
   }
+
+  // ---------- party mode: he takes something, then it hits ----------
+  const PARTY = {
+    joint: ['*puff puff* 🌿', 'Pass that. Oh wait, it\'s mine. 🌿', 'Couch time, baby. 🛋️'],
+    shroomy: ['Whoa… the colors, man 🍄🌈', 'I can taste the rainbow 🌈', 'Bro I\'m floatin\' 🍄'],
+    bottle: ['*hic* 🍺', 'Just one more… *hic* 🍻', 'I\'m not drunk, YOU\'RE drunk 🍺'],
+  };
+  const COUCH_BACK = '<svg viewBox="0 0 600 220"><polygon points="20,40 60,8 540,8 580,40 580,220 20,220" fill="#7a3f9e" stroke="#3d1a55" stroke-width="8"/><polygon points="60,8 300,8 300,220 20,220 20,40" fill="#fff" opacity=".08"/><line x1="200" y1="20" x2="200" y2="210" stroke="#3d1a55" stroke-opacity=".5" stroke-width="5"/><line x1="400" y1="20" x2="400" y2="210" stroke="#3d1a55" stroke-opacity=".5" stroke-width="5"/></svg>';
+  const COUCH_FRONT = '<svg viewBox="0 0 600 170"><polygon points="0,30 80,20 80,170 0,170" fill="#8e4cb6" stroke="#3d1a55" stroke-width="8"/><polygon points="520,20 600,30 600,170 520,170" fill="#6d3590" stroke="#3d1a55" stroke-width="8"/><polygon points="70,70 530,70 540,140 60,140" fill="#9b58c4" stroke="#3d1a55" stroke-width="8"/><polygon points="60,140 540,140 540,160 60,160" fill="#3d1a55"/><polygon points="90,160 120,160 116,170 94,170" fill="#2a1238"/><polygon points="480,160 510,160 506,170 484,170" fill="#2a1238"/></svg>';
+  let partyTimers = [];
+  function partake(kind) {
+    const shroom = document.querySelector('.shroom');
+    if (!shroom) return;
+    partyTimers.forEach(clearTimeout); partyTimers = [];
+    shroom.classList.remove(...[...shroom.classList].filter((c) => /^(take|scene)-/.test(c)));
+    const old = shroom.querySelector('.scene-fx'); if (old) old.remove();
+    void shroom.offsetWidth;
+    shroom.classList.add('take-' + kind);
+    partyTimers.push(setTimeout(() => {
+      shroom.classList.remove('take-' + kind);
+      shroom.classList.add('scene-' + kind);
+      const fx = h('div', { class: 'scene-fx', 'aria-hidden': 'true' });
+      const put = (cls, style, html) => { const el = h('div', { class: cls }); if (style) el.style.cssText = style; if (html) el.innerHTML = html; fx.append(el); return el; };
+      if (kind === 'shroomy') {
+        put('fx-aura'); put('fx-rainbow');
+        ['✨', '🌈', '🍄', '✨', '💫', '🌈', '✨'].forEach((e, i) =>
+          put('fx-sparkle', `left:${10 + Math.random() * 80}%;top:${20 + Math.random() * 65}%;animation-delay:${(i * 0.22).toFixed(2)}s`).textContent = e);
+      } else if (kind === 'joint') {
+        put('fx-couch-back', '', COUCH_BACK); put('fx-couch-front', '', COUCH_FRONT);
+        [0, 0.8, 1.6].forEach((d) => put('fx-cloud', `left:56%;top:58%;animation-delay:${d}s`).textContent = '💨');
+      } else {
+        const stars = put('fx-stars');
+        [[0, 30], [42, 0], [84, 30], [42, 62]].forEach(([x, y]) => { const s = h('span', {}, '⭐'); s.style.left = x + '%'; s.style.top = y + '%'; stars.append(s); });
+        [0.3, 1.5, 2.7, 3.7].forEach((d, i) => partyTimers.push(setTimeout(() => {
+          const hic = put('fx-hic', `left:${i % 2 ? 60 : 30}%;top:62%`); hic.textContent = 'hic!';
+          hic.addEventListener('animationend', () => hic.remove());
+        }, d * 1000)));
+      }
+      shroom.append(fx);
+    }, 1500));
+    partyTimers.push(setTimeout(() => {
+      shroom.classList.remove('scene-' + kind);
+      const fx = shroom.querySelector('.scene-fx'); if (fx) fx.remove();
+    }, 1500 + 5000));
+  }
+  window.toadstoolPartake = partake; // e.g. toadstoolPartake('joint') to preview a scene
 
   window.toadstoolCheer = (msg, spores) => cheer(msg, spores);
   window.toadstoolHabits = {
@@ -269,6 +317,10 @@
         h('h2', {}, editing ? 'Edit your list' : 'To do today'),
         editing || !data.tasks.length ? null : h('p', { class: 'hb-count' }, `${doneCount} of ${data.tasks.length} done`)),
       editing ? null : h('button', { class: 'btn small', onclick: () => { editing = true; render(); } }, '✎ Edit list'));
+
+    // the more of today's tasks are done, the more geeked he stays (0 = sober, 4 = gone)
+    const shroomEl = document.querySelector('.shroom');
+    if (shroomEl) shroomEl.dataset.geek = data.tasks.length ? String(Math.ceil((doneCount / data.tasks.length) * 4)) : '0';
 
     if (editing) { root.replaceChildren(head, listEditor()); root.querySelector('textarea').focus(); return; }
 
