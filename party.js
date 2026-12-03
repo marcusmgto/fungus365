@@ -90,9 +90,7 @@
         [0, 0.9, 1.8, 2.7].forEach((d) => fx.append(el('fx-cloud', `left:${54 + Math.random() * 6}%;top:56%;animation-delay:${d}s`, '💨')));
         fx.append(el('fx-zz', 'left:38%;top:52%;animation-delay:1.2s', 'z'), el('fx-zz', 'left:34%;top:50%;animation-delay:2.1s', 'Z'));
       } else if (kind === 'bottle') {
-        const stars = el('fx-stars');
-        [[0, 30], [42, 0], [84, 30], [42, 62]].forEach(([x, y]) => { const s = document.createElement('span'); s.textContent = '⭐'; s.style.left = x + '%'; s.style.top = y + '%'; stars.append(s); });
-        fx.append(stars);
+        fx.append(makeStars('fast'));
         [0.3, 1.4, 2.5, 3.5, 4.3].forEach((d, i) => later(TAKE + d * 1000 - TAKE, () => {
           const hic = el('fx-hic', `left:${i % 2 ? 60 : 30}%;top:62%`, 'hic!');
           hic.addEventListener('animationend', () => hic.remove());
@@ -107,12 +105,80 @@
     later(TAKE + LENGTH, () => clearAll(shroom));
   }
 
-  // ---------- the pile around his feet: snacks (weed), bottles (drinks), baby shrooms ----------
-  const SNACKS = ['🍕', '🍟', '🌮', '🍩', '🍪', '🥤', '🍫', '🍿', '🧃', '🍔', '🌯', '🍦', '🥨', '🧁'];
-  const BOTTLES = ['🍺', '🍾', '🍷', '🥃', '🍻', '🍸', '🍺', '🍾'];
-  const SPROUTS = ['🍄', '🍄', '✨', '🍄', '🌈'];
-  const seeded = (i, salt) => { const x = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453; return x - Math.floor(x); };
-  let shown = null; // how many of each were on screen last time, so only new ones drop in
+  // ---------- dizzy stars: five drawn stars orbiting his head on a tilted ring ----------
+  const STAR = '<svg viewBox="0 0 100 100"><polygon points="50,4 62,36 96,38 69,59 79,93 50,73 21,93 31,59 4,38 38,36" fill="#ffe23a" stroke="#b8860b" stroke-width="5" stroke-linejoin="round"/><polygon points="50,4 62,36 96,38 50,50" fill="#fff" opacity=".35"/></svg>';
+  function makeStars(kind) {
+    const wrap = el('dizzy ' + kind);
+    wrap.setAttribute('aria-hidden', 'true');
+    const orbit = el('orbit');
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * Math.PI * 2;
+      const st = el('st', `left:${(50 + 50 * Math.cos(a)).toFixed(1)}%;top:${(50 + 50 * Math.sin(a)).toFixed(1)}%`);
+      const inner = el('st-in'); inner.innerHTML = STAR;
+      st.append(inner); orbit.append(st);
+    }
+    wrap.append(orbit);
+    return wrap;
+  }
+
+  // ---------- the pile at his feet, drawn low-poly like him ----------
+  // Snacks on the left (one per smoke), bottles on the right (one per drink), baby shrooms up front. Capped so it stays tidy.
+  const OUT = 'stroke="#2b1d16" stroke-width="3" stroke-linejoin="bevel"';
+  const svg = (body, vb = '0 0 100 100') => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+  const SNACKS = [
+    // pizza slice
+    svg(`<polygon points="8,88 92,88 50,12" fill="#f4c542" ${OUT}/><polygon points="6,86 94,86 92,98 8,98" fill="#c7843b" ${OUT}/>
+         <polygon points="50,12 92,88 70,88" fill="#000" opacity=".12"/><polygon points="38,52 48,48 52,58 42,62" fill="#c7372b"/>
+         <polygon points="56,66 66,62 70,72 60,76" fill="#c7372b"/><polygon points="30,74 40,70 44,80 34,84" fill="#c7372b"/>`),
+    // bag of chips
+    svg(`<polygon points="18,14 82,14 88,92 12,92" fill="#f28b1e" ${OUT}/><polygon points="16,8 84,8 82,16 18,16" fill="#d26a10" ${OUT}/>
+         <polygon points="16,92 84,92 86,98 14,98" fill="#d26a10" ${OUT}/><polygon points="26,40 74,40 76,66 24,66" fill="#c7372b"/>
+         <polygon points="30,48 70,48 70,58 30,58" fill="#ffe36b"/><polygon points="60,14 82,14 88,92 66,92" fill="#000" opacity=".12"/>`),
+    // soda cup
+    svg(`<polygon points="22,22 78,22 70,96 30,96" fill="#e8483c" ${OUT}/><polygon points="20,14 80,14 80,24 20,24" fill="#f4f3ee" ${OUT}/>
+         <polygon points="27,46 73,46 71,62 29,62" fill="#f4f3ee"/><polygon points="58,24 78,24 70,96 54,96" fill="#000" opacity=".14"/>
+         <polygon points="54,14 60,14 70,0 64,0" fill="#4fb3ff" ${OUT}/>`),
+    // donut
+    svg(`<polygon points="50,18 76,26 88,50 76,74 50,82 24,74 12,50 24,26" fill="#c7843b" ${OUT}/>
+         <polygon points="50,24 72,31 82,48 72,64 50,70 28,64 18,48 28,31" fill="#ff8fc8"/>
+         <polygon points="50,40 58,44 60,50 56,56 50,58 44,56 40,50 42,44" fill="#3a2418" ${OUT}/>
+         <g stroke-width="4" stroke-linecap="round"><line x1="32" y1="38" x2="38" y2="36" stroke="#fff"/><line x1="64" y1="34" x2="68" y2="40" stroke="#ffe36b"/><line x1="70" y1="58" x2="64" y2="62" stroke="#4fb3ff"/><line x1="30" y1="58" x2="36" y2="62" stroke="#7dff8a"/></g>`, '0 0 100 90'),
+    // burger
+    svg(`<polygon points="14,46 22,24 50,14 78,24 86,46" fill="#e0a052" ${OUT}/><polygon points="10,48 90,48 86,56 14,56" fill="#5bbf4a" ${OUT}/>
+         <polygon points="14,56 86,56 90,60 50,70 10,60" fill="#ffd23a" ${OUT}/><polygon points="12,62 88,62 88,74 12,74" fill="#6b3a22" ${OUT}/>
+         <polygon points="14,76 86,76 82,90 18,90" fill="#e0a052" ${OUT}/><polygon points="36,24 40,22 42,26" fill="#fff"/><polygon points="58,22 62,22 60,26" fill="#fff"/>`),
+    // fries
+    svg(`<g fill="#ffd23a" ${OUT}><polygon points="26,10 34,10 36,50 28,50"/><polygon points="40,4 48,4 48,50 40,50"/><polygon points="52,8 60,8 58,50 50,50"/><polygon points="64,12 72,12 68,50 60,50"/></g>
+         <polygon points="18,40 82,40 74,96 26,96" fill="#d6463b" ${OUT}/><polygon points="40,58 60,58 56,72 44,72" fill="#ffd23a"/>`),
+  ];
+  const BOTTLES = [
+    // green beer
+    svg(`<polygon points="42,4 58,4 58,30 66,42 66,96 34,96 34,42 42,30" fill="#3f8a3a" ${OUT}/><polygon points="40,0 60,0 60,6 40,6" fill="#c9a46a" ${OUT}/>
+         <polygon points="34,54 66,54 66,74 34,74" fill="#f3e3b5"/><polygon points="54,30 58,30 66,42 66,96 56,96" fill="#000" opacity=".18"/><polygon points="38,44 42,44 42,90 38,90" fill="#fff" opacity=".3"/>`, '20 0 60 100'),
+    // brown beer
+    svg(`<polygon points="42,4 58,4 58,30 66,42 66,96 34,96 34,42 42,30" fill="#7a4518" ${OUT}/><polygon points="40,0 60,0 60,6 40,6" fill="#d9d9d9" ${OUT}/>
+         <polygon points="34,56 66,56 66,72 34,72" fill="#d6463b"/><polygon points="54,30 58,30 66,42 66,96 56,96" fill="#000" opacity=".2"/><polygon points="38,44 42,44 42,90 38,90" fill="#fff" opacity=".25"/>`, '20 0 60 100'),
+    // whiskey
+    svg(`<polygon points="44,2 56,2 56,22 72,30 72,96 28,96 28,30 44,22" fill="#c8761e" fill-opacity=".9" ${OUT}/><polygon points="42,0 58,0 58,8 42,8" fill="#2b1d16"/>
+         <polygon points="32,50 68,50 68,76 32,76" fill="#f4ead2"/><polygon points="38,58 62,58 62,64 38,64" fill="#2b1d16"/><polygon points="60,30 72,30 72,96 62,96" fill="#000" opacity=".16"/>`, '20 0 60 100'),
+    // wine
+    svg(`<polygon points="44,2 56,2 56,32 66,46 66,96 34,96 34,46 44,32" fill="#4a0f22" ${OUT}/><polygon points="42,0 58,0 58,10 42,10" fill="#a8172e" ${OUT}/>
+         <polygon points="34,58 66,58 66,80 34,80" fill="#f4ead2"/><polygon points="38,48 42,48 42,92 38,92" fill="#fff" opacity=".2"/>`, '20 0 60 100'),
+    // champagne
+    svg(`<polygon points="44,2 56,2 56,30 66,44 66,96 34,96 34,44 44,30" fill="#20402a" ${OUT}/><polygon points="41,0 59,0 60,22 40,22" fill="#e8c34a" ${OUT}/>
+         <polygon points="34,58 66,58 66,78 34,78" fill="#e8c34a"/><polygon points="38,46 42,46 42,92 38,92" fill="#fff" opacity=".25"/>`, '20 0 60 100'),
+  ];
+  const SPROUT = svg(`<polygon points="42,50 58,50 60,96 40,96" fill="#f6ead2" ${OUT}/><polygon points="8,56 20,30 50,16 80,30 92,56" fill="#d93b30" ${OUT}/>
+         <polygon points="50,16 80,30 92,56 60,56" fill="#000" opacity=".15"/><polygon points="30,36 40,32 42,42 32,44" fill="#fff"/><polygon points="58,26 66,26 66,34 58,34" fill="#fff"/>`);
+
+  // fixed, tidy spots on the ground (percent of the mushroom's width); his feet are around 36-64
+  const SPOTS = {
+    snack:  [[27, 0, -6], [17, 2, 8], [31, 5, 4], [9, 0, -10], [21, 6, -2], [4, 4, 12]],
+    bottle: [[71, 0, 4], [80, 1, -6], [66, 5, -3], [89, 0, 8], [75, 6, 70], [94, 4, -80]],   // the last two have tipped over
+    sprout: [[44, 1, -8], [57, 2, 6], [50, 6, 0]],
+  };
+  const CAP = { snack: 6, bottle: 6, sprout: 3 };
+  let shown = null; // how many were out last time, so only the new ones drop in
 
   function pile(counts) {
     const shroom = document.querySelector('.shroom');
@@ -120,31 +186,28 @@
     let box = shroom.querySelector('.stash-pile');
     if (!box) { box = el('stash-pile'); box.setAttribute('aria-hidden', 'true'); shroom.append(box); }
     const want = {
-      snack: Math.min((counts.weed || 0) * 3, 33),
-      bottle: Math.min((counts.drink || 0) * 4, 44),
-      sprout: Math.min((counts.shroom || 0) * 2, 18),
+      snack: Math.min(counts.weed || 0, CAP.snack),
+      bottle: Math.min(counts.drink || 0, CAP.bottle),
+      sprout: Math.min(counts.shroom || 0, CAP.sprout),
     };
-    const sets = { snack: [SNACKS, 1], bottle: [BOTTLES, 2], sprout: [SPROUTS, 3] };
     box.replaceChildren();
-    for (const [type, n] of Object.entries(want)) {
-      const [emojis, salt] = sets[type];
-      for (let i = 0; i < n; i++) {
-        // spread across the bottom; stack in rows as it fills up
-        const row = Math.floor(i / 11);
-        const x = 4 + seeded(i, salt) * 92;
-        const y = row * 22 + seeded(i, salt + 9) * 14;
-        const size = 30 + seeded(i, salt + 4) * 22;
+    for (const type of Object.keys(want)) {
+      for (let i = 0; i < want[type]; i++) {
+        const [x, y, r] = SPOTS[type][i];
         const isNew = !!shown && i >= (shown[type] || 0);
-        const stagger = isNew ? (i - (shown[type] || 0)) * 0.12 : 0;
-        const delay = isNew ? `${stagger.toFixed(2)}s, ${(stagger + 0.9).toFixed(2)}s` : `${(-seeded(i, 7) * 3).toFixed(2)}s`;
-        const it = el('pile-item' + (isNew ? ' new' : ''),
-          `left:${x.toFixed(1)}%;bottom:${y.toFixed(0)}%;font-size:clamp(18px, ${(size / 11).toFixed(2)}vw, ${size.toFixed(0)}px);--r:${((seeded(i, salt + 2) - 0.5) * 40).toFixed(0)}deg;animation-delay:${delay}`,
-          emojis[i % emojis.length]);
+        const it = el(`pile-item ${type}${isNew ? ' new' : ''}`, `left:${x}%;bottom:${y}%;--r:${r}deg`);
+        it.innerHTML = type === 'snack' ? SNACKS[i % SNACKS.length] : type === 'bottle' ? BOTTLES[i % BOTTLES.length] : SPROUT;
         box.append(it);
       }
     }
     shown = want;
+    // the more he's had to drink today, the redder his face
+    shroom.dataset.drunk = String(Math.min(counts.drink || 0, 4));
+    // after 3+ drinks the stars keep circling his head, slower
+    shroom.querySelectorAll(':scope > .dizzy').forEach((n) => n.remove());
+    if ((counts.drink || 0) >= 3) shroom.append(makeStars('lingering'));
   }
+
 
   window.toadstoolParty = {
     partake,
